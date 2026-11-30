@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>业务管理系统展示</title>
+<style>
+  :root {
+    --bg:#eef2f6; --card:#fff; --ink:#152033; --muted:#5d6b7c; --line:#e2e8f0;
+    --accent:#0d9488; --accent-deep:#0f766e; --chip:#f1f5f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:radial-gradient(900px 420px at 0% 0%,#c7f0e8 0%,transparent 55%),radial-gradient(800px 360px at 100% 0%,#d4e4ff 0%,transparent 50%),var(--bg);line-height:1.55}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 18px 72px}
+  .hidden{display:none!important}
+  .hero{border-radius:22px;padding:42px 36px 36px;color:#fff;background:linear-gradient(120deg,rgba(13,148,136,.92),rgba(15,76,129,.9)),url("images/local/03-hangban-banner.jpg") center/cover;box-shadow:0 18px 40px rgba(15,76,129,.18)}
+  .hero h1{margin:0 0 12px;font-size:clamp(28px,4vw,40px);letter-spacing:.04em}
+  .hero p{margin:0;max-width:760px;opacity:.95}
+  .hero .note{margin-top:14px;max-width:860px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:13px;line-height:1.5}
+  .contact-card{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 8px 22px rgba(21,32,51,.05)}
+  .contact-card h2{margin:0 0 10px;font-size:20px;padding-left:10px;border-left:4px solid var(--accent)}
+  .contact-card p{margin:0 0 12px;color:var(--muted);font-size:14px}
+  .contact-row{display:flex;flex-wrap:wrap;gap:10px}
+  .contact-item{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px 16px;min-width:220px}
+  .contact-item .label{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .contact-item .value{font-size:16px;font-weight:700;color:var(--accent-deep);word-break:break-all}
+  .contact-item a{color:var(--accent-deep);text-decoration:none}
+  .contact-item a:hover{text-decoration:underline}
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 10px}
+  .search-box{flex:1;min-width:220px;position:relative}
+  .search-box input{width:100%;border:1px solid var(--line);border-radius:999px;padding:11px 16px 11px 40px;font-size:14px;outline:none;background:#fff}
+  .search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+  .search-box::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .filters button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}
+  .filters button.active,.filters button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  .count{color:var(--muted);font-size:13px;margin:6px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 22px rgba(21,32,51,.05);transition:transform .18s,box-shadow .18s;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;width:100%}
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(21,32,51,.1)}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0b1220;min-height:140px}
+  .shots.one{grid-template-columns:1fr}
+  .shots img{width:100%;height:140px;object-fit:cover;display:block;background:#1e293b}
+  .shots.one img{height:170px}
+  .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .body h3{margin:0;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;background:var(--chip);color:#334155;border-radius:999px;padding:3px 9px}
+  .chip.cat{background:#ccfbf1;color:var(--accent-deep)}
+  .desc{margin:0;color:var(--muted);font-size:13px}
+  .more{margin-top:auto;padding-top:4px;color:var(--accent-deep);font-size:13px;font-weight:600}
+  .back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;margin-bottom:16px}
+  .back:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .detail-hero{border-radius:22px;overflow:hidden;background:#0b1220;box-shadow:0 16px 36px rgba(15,76,129,.14)}
+  .detail-hero-main{width:100%;height:min(420px,52vw);object-fit:cover;display:block;background:#111827}
+  .detail-thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#111827}
+  .detail-thumbs button{border:2px solid transparent;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:transparent;flex:0 0 auto}
+  .detail-thumbs button.active{border-color:var(--accent)}
+  .detail-thumbs img{width:96px;height:64px;object-fit:cover;display:block}
+  .detail-head{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+  .detail-head h1{margin:0 0 8px;font-size:clamp(24px,3.5vw,34px)}
+  .detail-lead{margin:0;color:var(--muted);max-width:760px}
+  .panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(21,32,51,.04)}
+  .panel h2{margin:0 0 14px;font-size:18px;padding-left:10px;border-left:4px solid var(--accent)}
+  .feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .feature-box{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .feature-box h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep)}
+  .feature-box ul{margin:0;padding-left:18px;color:#334155;font-size:13px}
+  .feature-box li{margin:4px 0}
+  .stack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .stack-item{border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(180deg,#fff,#f8fafc)}
+  .stack-item .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .stack-item .value{font-size:14px;font-weight:600}
+  .arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .arch-node{text-align:center;padding:16px 10px;border-radius:14px;background:#ecfdf5;border:1px solid #99f6e4;font-size:13px;font-weight:600;color:var(--accent-deep)}
+  .arch-node.mid{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+  .arch-node.db{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
+  .roles{display:flex;flex-wrap:wrap;gap:8px}
+  .role-pill{background:#e0f2fe;color:#075985;border-radius:999px;padding:6px 12px;font-size:13px}
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:640px){.hero{padding:28px 20px}.shots{grid-template-columns:1fr}}
+</style>
+<script src="systems-data.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div id="listView">
+    <header class="hero">
+      <h1>业务管理系统展示</h1>
+      <p>100+ 套毕设常见业务系统合集，均提供完整源码。支持分类筛选与关键词搜索，点击卡片查看功能、界面与技术框架。</p>
+      <div class="note">说明：部分系统界面图由 AI 生成，仅用于方便预览功能与页面布局，不代表最终实机截图效果。<br/>需要源码请到<strong>闲鱼私信</strong>我；定制开发也可联系，同行最低价。</div>
+    </header>
+    <div class="toolbar">
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="搜索系统名称、分类、功能、技术栈…" autocomplete="off" />
+      </div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    <section class="contact-card" id="contactCard">
+      <h2>获取源码 / 定制开发</h2>
+      <p>本页展示的系统<strong>均可提供源码</strong>。想要哪个系统，请到<strong>闲鱼私信</strong>我下单获取；如果列表里没有心仪选题，也可以找我按题目 / 技术栈 / 论文要求定制，同行最低价。</p>
+      <div class="contact-row">
+        <div class="contact-item">
+          <div class="label">闲鱼</div>
+          <div class="value">私信获取源码</div>
+        </div>
+        <div class="contact-item">
+          <div class="label">微信</div>
+          <div class="value">yuxunenge</div>
+        </div>
+        <div class="contact-item">
+          <div class="label">邮箱</div>
+          <div class="value"><a href="mailto:264254691@qq.com">264254691@qq.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="label">定制</div>
+          <div class="value">支持定制 · 同行最低价</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="detailView" class="hidden">
+    <button class="back" id="backBtn" type="button">← 返回系统列表</button>
+    <div class="detail-hero">
+      <img class="detail-hero-main" id="detailMainImg" alt="系统界面" />
+      <div class="detail-thumbs" id="detailThumbs"></div>
+    </div>
+    <div class="detail-head">
+      <div>
+        <div class="chips" id="detailChips" style="margin-bottom:10px"></div>
+        <h1 id="detailTitle"></h1>
+        <p class="detail-lead" id="detailLead"></p>
+      </div>
+      <div class="roles" id="detailRoles"></div>
+    </div>
+    <p class="desc" style="margin:12px 0 0">界面示意：部分图片由 AI 生成，仅便于了解功能布局，实际运行界面可能不同。</p>
+    <section class="panel"><h2>系统功能</h2><div class="feature-grid" id="detailFeatures"></div></section>
+    <section class="panel"><h2>技术框架</h2><div class="stack-grid" id="detailStack"></div></section>
+    <section class="panel"><h2>架构分层</h2><div class="arch" id="detailArch"></div></section>
+    <section class="panel"><h2>核心模块</h2><div class="chips" id="detailModules"></div></section>
+  </div>
+  <footer>
+    本页系统均有源码 · 需要请闲鱼私信 · 定制可联系 · 同行最低价<br/>
+    部分界面图为 AI 生成仅供功能预览 · 微信 yuxunenge · 邮箱 264254691@qq.com
+  </footer>
+</div>
+<script>
+const SYSTEMS = window.SYSTEMS || [];
+const CATS = ["全部", ...Array.from(new Set(SYSTEMS.map(s => s.cat)))];
+const listView = document.getElementById("listView");
+const detailView = document.getElementById("detailView");
+const grid = document.getElementById("grid");
+const filters = document.getElementById("filters");
+const count = document.getElementById("count");
+const searchInput = document.getElementById("searchInput");
+let currentCat = "全部";
+let keyword = "";
+
+function chipHtml(text, isCat=false){return `<span class="chip${isCat?" cat":""}">${text}</span>`}
+function coverHtml(sys){
+  const imgs=(sys.images||[]).filter(Boolean);
+  if(!imgs.length) return `<div class="shots one"><div style="height:170px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0f766e,#1d4ed8);font-weight:600;padding:16px;text-align:center">${sys.name}</div></div>`;
+  if(imgs.length===1) return `<div class="shots one"><img src="${imgs[0]}" alt="${sys.name}" loading="lazy" onerror="this.parentElement.innerHTML='<div style=height:170px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0f766e,#1d4ed8);font-weight:600;padding:16px;text-align:center>${sys.name}</div>'"/></div>`;
+  return `<div class="shots"><img src="${imgs[0]}" alt="${sys.name}" loading="lazy" onerror="this.style.opacity=.3"/><img src="${imgs[1]}" alt="${sys.name}" loading="lazy" onerror="this.style.opacity=.3"/></div>`;
+}
+function matchSys(sys){
+  if(currentCat!=="全部" && sys.cat!==currentCat) return false;
+  if(!keyword) return true;
+  const q=keyword.toLowerCase();
+  const blob=[sys.name,sys.cat,sys.summary,(sys.roles||[]).join(" "),(sys.modules||[]).join(" "),Object.values(sys.stack||{}).join(" "),...(sys.features||[]).flatMap(f=>[f.title,...(f.items||[])])].join(" ").toLowerCase();
+  return blob.includes(q);
+}
+function renderFilters(){
+  filters.innerHTML=CATS.map(cat=>`<button type="button" data-cat="${cat}" class="${cat===currentCat?"active":""}">${cat}</button>`).join("");
+  filters.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{currentCat=btn.dataset.cat;renderFilters();renderList()}));
+}
+function renderList(){
+  const list=SYSTEMS.filter(matchSys);
+  count.textContent=`共 ${list.length} / ${SYSTEMS.length} 套系统`+(keyword?` · 关键词「${keyword}」`:``)+` · 点击卡片查看详情`;
+  grid.innerHTML=list.map(sys=>`<button class="card" type="button" data-id="${sys.id}">${coverHtml(sys)}<div class="body"><h3>${sys.name}</h3><div class="chips">${chipHtml(sys.cat,true)}${(sys.roles||[]).slice(0,2).map(r=>chipHtml(r)).join("")}</div><p class="desc">${sys.summary}</p><div class="more">查看详情 →</div></div></button>`).join("")||`<p style="color:#64748b">没有匹配的系统，试试其它关键词。</p>`;
+  grid.querySelectorAll(".card").forEach(card=>card.addEventListener("click",()=>openDetail(card.dataset.id)));
+}
+function openDetail(id){const sys=SYSTEMS.find(s=>s.id===id);if(!sys)return;location.hash=`#/system/${id}`;showDetail(sys)}
+function showDetail(sys){
+  listView.classList.add("hidden");detailView.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  const imgs=(sys.images||[]).filter(Boolean);const main=document.getElementById("detailMainImg");const thumbs=document.getElementById("detailThumbs");
+  if(imgs.length){main.style.display="block";main.src=imgs[0];main.alt=sys.name;main.onerror=()=>{main.style.display="none"};thumbs.innerHTML=imgs.map((src,i)=>`<button type="button" class="${i===0?"active":""}" data-src="${src}"><img src="${src}" alt="预览${i+1}" onerror="this.parentElement.style.display='none'"/></button>`).join("");thumbs.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{thumbs.querySelectorAll("button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");main.style.display="block";main.src=btn.dataset.src}))}
+  else{main.style.display="none";thumbs.innerHTML=`<div style="width:100%;min-height:220px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0f766e,#1d4ed8);font-weight:600">${sys.name}</div>`}
+  document.getElementById("detailTitle").textContent=sys.name;
+  document.getElementById("detailLead").textContent=sys.summary;
+  document.getElementById("detailChips").innerHTML=chipHtml(sys.cat,true);
+  document.getElementById("detailRoles").innerHTML=(sys.roles||[]).map(r=>`<span class="role-pill">${r}</span>`).join("");
+  document.getElementById("detailFeatures").innerHTML=(sys.features||[]).map(f=>`<div class="feature-box"><h4>${f.title}</h4><ul>${(f.items||[]).map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("");
+  document.getElementById("detailStack").innerHTML=Object.entries(sys.stack||{}).map(([k,v])=>`<div class="stack-item"><div class="label">${k}</div><div class="value">${v}</div></div>`).join("");
+  document.getElementById("detailArch").innerHTML=(sys.arch||[]).map(n=>`<div class="arch-node ${n.cls||""}">${n.text}</div>`).join("");
+  document.getElementById("detailModules").innerHTML=(sys.modules||[]).map(m=>chipHtml(m)).join("");
+  document.title=`${sys.name} · 系统详情`;
+}
+function showList(){detailView.classList.add("hidden");listView.classList.remove("hidden");location.hash="";document.title="业务管理系统展示"}
+document.getElementById("backBtn").addEventListener("click",showList);
+let timer=null;searchInput.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{keyword=searchInput.value.trim();renderList()},180)});
+function route(){const m=location.hash.match(/^#\/system\/([\w-]+)/);if(m){const sys=SYSTEMS.find(s=>s.id===m[1]);if(sys)return showDetail(sys)}showList()}
+window.addEventListener("hashchange",route);renderFilters();renderList();route();
+</script>
+</body>
+</html>
